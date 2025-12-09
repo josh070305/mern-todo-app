@@ -1,0 +1,94 @@
+import React, { useState } from 'react';
+import Paper from '@mui/material/Paper';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+
+// ⭐️ FIX 1: Receive the API_BASE_URL prop
+function AddTodo({ todos, setTodos, API_BASE_URL }) {
+    const [editMode, setEditMode] = useState(false);
+    const [editId, setEditId] = useState(null);
+    const [updatedTitle, setUpdatedTitle] = useState('');
+    const [updatedDescription, setUpdatedDescription] = useState('');
+
+    if (!Array.isArray(todos)) {
+        return null;
+    }
+
+    const handleDel = (id) => {
+        // ⭐️ FIX 2: Use the local server address for DELETE
+        fetch(`${API_BASE_URL}/todos/${id}`, {
+            method: 'DELETE'
+        }).then((resp) => {
+            resp.json().then((data) => {
+                console.log("Deleted data:", data);
+                const updatedTodos = data;
+                console.log("Updated todos:", updatedTodos);
+                setTodos(updatedTodos);
+            });
+        });
+    }
+
+    const handleEdit = (id) => {
+        // ⭐️ FIX 3: Use the local server address for PUT (Edit)
+        fetch(`${API_BASE_URL}/todos/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                title: updatedTitle,
+                description: updatedDescription
+            })
+        }).then((resp) => {
+            resp.json().then((data) => {
+                console.log("Updated data:", data);
+                const updatedTodos = data;
+                console.log("Updated todos:", updatedTodos);
+                setTodos(updatedTodos);
+                setEditMode(false);
+                setEditId(null);
+            });
+        });
+    }
+
+    return (
+        <>
+            {/* The component logic remains the same */}
+            {todos.map((todo) => (
+                <div key={todo.id} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', paddingTop: 20 }}>
+                    <Paper style={{ width: '30%', textAlign: 'center', marginLeft: '6%', marginRight: 10 }}>
+                        {editMode && editId === todo.id ? (
+                            <>
+                                <TextField
+                                    label="Title"
+                                    value={updatedTitle}
+                                    onChange={e => setUpdatedTitle(e.target.value)}
+                                />
+                                <TextField
+                                    label="Description"
+                                    value={updatedDescription}
+                                    onChange={e => setUpdatedDescription(e.target.value)}
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <div style={{ margin: 8 }}><h2>{todo.title}</h2></div>
+                                <div style={{ margin: 8 }}>{todo.description}</div>
+                            </>
+                        )}
+                    </Paper>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <Button onClick={() => handleDel(todo.id)} variant="contained" color="error">Delete</Button>
+                        {editMode && editId === todo.id ? (
+                            <Button onClick={() => handleEdit(todo.id)} variant="contained" color="success">Save</Button>
+                        ) : (
+                            <Button onClick={() => { setEditMode(true); setEditId(todo.id); setUpdatedTitle(todo.title); setUpdatedDescription(todo.description); }} variant="contained" color="success">Edit</Button>
+                        )}
+                    </div >
+                </div>
+            ))}
+        </>
+    )
+}
+
+export default AddTodo;
